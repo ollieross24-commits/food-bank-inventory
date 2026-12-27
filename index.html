@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Food bank pantry</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <script src="vendor/zxing/reader.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Food bank pantry</h1>
+    <nav aria-label="Main">
+      <button type="button" data-view="add" aria-current="page">Add</button>
+      <button type="button" data-view="stock">Stock</button>
+      <button type="button" data-view="needed">Most needed</button>
+      <button type="button" data-view="backup">Backup</button>
+    </nav>
+  </header>
+
+  <main>
+    <noscript><p>This app needs JavaScript turned on.</p></noscript>
+
+    <div id="damaged" class="card expired" role="alert" hidden>
+      <h2>Saved data could not be read</h2>
+      <p id="damaged-why"></p>
+      <p>It has not been changed. Download a copy first. To start again, restore a good backup on the Backup page.</p>
+      <button type="button" id="save-backup-damaged">Download the saved data</button>
+    </div>
+
+    <section id="view-add" class="view">
+      <h2 tabindex="-1">Add food</h2>
+      <div class="row">
+        <button type="button" id="scan" class="primary">Scan barcode</button>
+      </div>
+      <div id="camera" hidden>
+        <video id="video" playsinline muted aria-label="Camera view. Point it at a barcode."></video>
+        <button type="button" id="cancel-scan">Cancel</button>
+      </div>
+      <label for="photo">Use a photo of the barcode</label>
+      <input type="file" id="photo" accept="image/*">
+
+      <form id="add-form" novalidate>
+        <label for="name">Item name</label>
+        <input id="name" list="names" autocomplete="off" maxlength="100" aria-describedby="name-error" required>
+        <datalist id="names"></datalist>
+        <p id="name-error" class="field-error" hidden></p>
+
+        <label for="barcode">Barcode number <span class="hint">(optional)</span></label>
+        <input id="barcode" inputmode="numeric" autocomplete="off" aria-describedby="barcode-error">
+        <p id="barcode-error" class="field-error" hidden></p>
+
+        <label for="quantity">Quantity</label>
+        <input id="quantity" inputmode="numeric" autocomplete="off" aria-describedby="quantity-error" required>
+        <p id="quantity-error" class="field-error" hidden></p>
+
+        <label for="expiry">Expiry date <span class="hint">(leave empty for no expiry date)</span></label>
+        <input id="expiry" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="expiry-error">
+        <p id="expiry-error" class="field-error" hidden></p>
+
+        <label for="target">How many do you want to keep in stock? <span class="hint">(optional)</span></label>
+        <input id="target" inputmode="numeric" autocomplete="off" aria-describedby="target-error">
+        <p id="target-error" class="field-error" hidden></p>
+
+        <button type="submit" class="primary">Add to stock</button>
+      </form>
+
+      <div id="sample" class="card" hidden>
+        <p>Just trying it out? Fill the pantry with made-up food.</p>
+        <button type="button" id="load-sample">Load sample data</button>
+      </div>
+    </section>
+
+    <section id="view-stock" class="view" hidden>
+      <h2 tabindex="-1">Stock, soonest expiry first</h2>
+      <label for="search">Search</label>
+      <input type="search" id="search" autocomplete="off">
+      <p id="stock-empty"></p>
+      <ul id="stock-list" class="shelf"></ul>
+      <details>
+        <summary>All products and targets</summary>
+        <ul id="product-list" class="shelf"></ul>
+      </details>
+    </section>
+
+    <section id="view-needed" class="view" hidden>
+      <h2 tabindex="-1">Most needed</h2>
+      <p class="print-only">Food bank list, <span id="print-date"></span></p>
+      <div class="row">
+        <button type="button" id="download-csv" class="primary">Download list (CSV)</button>
+        <button type="button" id="print">Print</button>
+      </div>
+      <p id="needed-empty"></p>
+      <ol id="needed-list" class="shelf"></ol>
+    </section>
+
+    <section id="view-backup" class="view" hidden>
+      <h2 tabindex="-1">Backup</h2>
+      <p>Your list is kept only in this browser on this device. Save a backup often.</p>
+      <button type="button" id="save-backup" class="primary">Save backup file</button>
+      <label for="restore">Restore from backup</label>
+      <input type="file" id="restore" accept=".json,application/json">
+      <div id="confirm" class="card soon" hidden>
+        <p id="confirm-text"></p>
+        <div class="row">
+          <button type="button" id="confirm-yes" class="primary">Yes, replace it</button>
+          <button type="button" id="confirm-no">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="status" class="empty">
+      <p id="status-text" role="status" aria-live="polite"></p>
+      <button type="button" id="undo" hidden>Undo</button>
+    </div>
+  </main>
+</body>
+</html>

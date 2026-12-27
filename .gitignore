@@ -1,0 +1,8 @@
+node_modules/
+test-results/
+playwright-report/
+.env*
+# app backups and exports hold real stock data
+food-bank-backup-*.json
+food-bank-most-needed-*.csv
+food-bank-damaged-data*.txt
